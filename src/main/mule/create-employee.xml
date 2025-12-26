@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="9b965da7-bb30-4e72-bb6b-e2c26fd75804" basePath="emp-sapi">
+		<http:listener-connection host="0.0.0.0" port="8091" />
+	</http:listener-config>
+	<db:config name="Database_Config" doc:name="Database Config" doc:id="0e1bb433-495b-4c3c-b1cd-1b56fcbebd39" >
+		<db:my-sql-connection host="localhost" port="3306" user="AndriiDev" password="V#xQndYJY5i" database="emp_db" />
+	</db:config>
+	<flow name="create-employeeFlow" doc:id="1dd5add2-af39-4098-8ce2-72160a4e41e9" >
+		<http:listener doc:name="Create employee" doc:id="3e4f479b-9ed9-4b4f-8cb2-a7869dcaa14b" config-ref="HTTP_Listener_config" path="create-employee"/>
+		<logger level="INFO" doc:name="Start" doc:id="3f3b8e30-3ec7-422a-bcc0-f8f2a52f9cfb" message="The create employee flow started"/>
+		<db:insert doc:name="Insert" doc:id="81506cae-3eb6-470d-b8ce-e79d96e07395" config-ref="Database_Config">
+			<db:sql ><![CDATA[inserp emp(emp_id, emp_name, emp_status) values(:empID, :empName, :empStatus)]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+	empID: payload.employeeID,
+	empName: payload.employeeName,
+	empStatus: payload.employeeStatus
+}]]]></db:input-parameters>
+		</db:insert>
+	</flow>
+</mule>
