@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<mule xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns:http="http://www.mulesoft.org/schema/mule/http"
-	xmlns="http://www.mulesoft.org/schema/mule/core"
-	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
-http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd">
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
 	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="9b965da7-bb30-4e72-bb6b-e2c26fd75804" basePath="emp-sapi">
 		<http:listener-connection host="0.0.0.0" port="8091" />
 	</http:listener-config>
@@ -14,13 +15,25 @@ http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/cu
 	<flow name="create-employeeFlow" doc:id="1dd5add2-af39-4098-8ce2-72160a4e41e9" >
 		<http:listener doc:name="Create employee" doc:id="3e4f479b-9ed9-4b4f-8cb2-a7869dcaa14b" config-ref="HTTP_Listener_config" path="create-employee"/>
 		<logger level="INFO" doc:name="Start" doc:id="3f3b8e30-3ec7-422a-bcc0-f8f2a52f9cfb" message="The create employee flow started"/>
-		<db:insert doc:name="Insert" doc:id="81506cae-3eb6-470d-b8ce-e79d96e07395" config-ref="Database_Config">
-			<db:sql ><![CDATA[inserp emp(emp_id, emp_name, emp_status) values(:empID, :empName, :empStatus)]]></db:sql>
+		<db:insert doc:name="Insert Employee" doc:id="81506cae-3eb6-470d-b8ce-e79d96e07395" config-ref="Database_Config">
+			<db:sql ><![CDATA[insert into emp(emp_id, emp_name, emp_status) values(:empID, :empName, :empStatus)]]></db:sql>
 			<db:input-parameters ><![CDATA[#[{
 	empID: payload.employeeID,
 	empName: payload.employeeName,
 	empStatus: payload.employeeStatus
 }]]]></db:input-parameters>
 		</db:insert>
+		<ee:transform doc:name="Response" doc:id="41f07cce-f9da-41c9-bd54-6d2fa8fe51bc" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	status: 200,
+	message: "Success"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="End" doc:id="fb3a7339-4166-4e22-b251-7002d9919a71" message="The flow has completed"/>
 	</flow>
 </mule>

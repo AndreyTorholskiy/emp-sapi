@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<types:mule xmlns:types="http://www.mulesoft.org/schema/mule/types">
+  <types:catalog>
+    <types:type name="sucess-create-employee-response" format="json">
+      <types:shape format="weave" example="examples/sucess-response.json"><![CDATA[%dw 2.0
+
+type sucess_create_employee_response = {|
+  status: Number {"typeId": "int"}, 
+  message: String
+|} {"example": "{\\\"status\\\":200,\\\"message\\\":\\\"Success\\\"}"}
+
+]]></types:shape>
+    </types:type>
+    <types:type name="sucess-update-employee-response" format="xml">
+      <types:example format="xml" element="response" location="examples/update-response.xml"/>
+    </types:type>
+    <types:type name="success-get-employees-response" format="json">
+      <types:shape format="weave" example="examples/sucess-response-array.json"><![CDATA[%dw 2.0
+
+type success_get_employees_response = {|
+  employeeID: Number {"typeId": "int"}, 
+  employeeName: String, 
+  employeeStatus: String
+|} {"example": "{\\\"employeeID\\\":100,\\\"employeeName\\\":\\\"Andrii\\\",\\\"employeeStatus\\\":\\\"A\\\"}"}
+
+]]></types:shape>
+    </types:type>
+  </types:catalog>
+  <types:enrichment select="#41f07cce-f9da-41c9-bd54-6d2fa8fe51bc">
+    <types:processor-declaration>
+      <types:output-event>
+        <types:message>
+          <types:payload type="sucess-create-employee-response"/>
+        </types:message>
+      </types:output-event>
+    </types:processor-declaration>
+  </types:enrichment>
+  <types:enrichment select="#bc225041-006a-4df6-9317-2a16c6a478e5">
+    <types:processor-declaration>
+      <types:output-event>
+        <types:message>
+          <types:payload type="sucess-update-employee-response"/>
+        </types:message>
+      </types:output-event>
+    </types:processor-declaration>
+  </types:enrichment>
+  <types:enrichment select="#76e74eaa-094f-4b04-a8ed-0c00a2d4d3b5">
+    <types:processor-declaration>
+      <types:output-event>
+        <types:message>
+          <types:payload type="success-get-employees-response[]"/>
+        </types:message>
+      </types:output-event>
+    </types:processor-declaration>
+  </types:enrichment>
+</types:mule>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="get-employeesFlow" doc:id="b2c487df-c19e-4df2-8931-cb12fb0bb05a" >
+		<http:listener doc:name="Get Employees Listener" doc:id="1abf03fe-de20-4e7b-85d5-518777158300" config-ref="HTTP_Listener_config" path="get-employees"/>
+		<logger level="INFO" doc:name="Start Logger" doc:id="7cfd6568-6fd3-4043-9b20-233429a95e44" message="The flow Get Employees started"/>
+		<db:select doc:name="Select Employees" doc:id="d2cf4f18-474a-43ea-8d7c-4869c666b44d" config-ref="Database_Config">
+			<db:sql ><![CDATA[SELECT * FROM emp]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="Transform Message" doc:id="76e74eaa-094f-4b04-a8ed-0c00a2d4d3b5" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload map (employee) -> {
+	employeeID: employee.emp_id,
+	employeeName: employee.emp_name,
+	employeeStatus: employee.emp_status
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="End Logger" doc:id="8ef08497-7109-4729-a3bf-d15c2b29c76b" message="The flow Get Employees has been ended"/>
+	</flow>
+</mule>
